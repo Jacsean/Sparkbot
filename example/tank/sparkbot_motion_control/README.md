@@ -29,6 +29,6 @@ ESP-SparkBot 底部设计有 4P 磁吸接口（5V/GPIO48/GPIO38/GND），可以�
 
 通过连接到 ESP-SparkBot 的 WebSocket 服务器（手机或电脑连接 Wi-Fi: esp-sparkbot），然后使用浏览器（推荐使用 Chrome 浏览器）打开 **WebServer 控制界面（192.168.4.1）** 就能实现机器人的运动控制和无线图传，另外还可以拍照和切换灯光效果。
 
-    <div align="center">
+<div align="center">
     <img src="../../../_static/WebServer.png" width="40%">
     </div>

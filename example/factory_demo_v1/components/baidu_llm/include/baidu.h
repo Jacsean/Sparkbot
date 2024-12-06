@@ -105,7 +105,7 @@ esp_err_t baidu_tts_send_text(const char *text);
  *     total_len: Pointer to a variable that will hold the total length of the audio data.
  *
  * Returns:
- *     ESP_OK on success.
+ *     true on success, false if no more data
  */
 bool baidu_tts_recv_audio(uint8_t **audio, size_t *len, size_t *total_len, bool recv);
 
