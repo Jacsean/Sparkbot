@@ -10,3 +10,4 @@ dependencies:
     version: "^0.5.0"
     rules:
       - if: "target in [esp32s3]"
+  espressif2022/esp_sparkbot: "*"

@@ -22,7 +22,7 @@
 #include "model_path.h"
 #include "esp_mn_speech_commands.h"
 #include "esp_process_sdkconfig.h"
-#include "bsp_board_extra.h"
+#include "esp-bsp.h"
 
 #define I2S_CHANNEL_NUM     (1)
 
@@ -60,7 +60,7 @@ static void audio_feed_task(void *pvParam)
     }
 
     /* Set the input gain of the microphone, increase the gain if the input volume is too low */
-    esp_codec_dev_handle_t mic_codec_dev = bsp_extra_audio_codec_microphone_init();
+    esp_codec_dev_handle_t mic_codec_dev = bsp_audio_codec_microphone_init();
 
     esp_codec_dev_sample_info_t fs = {
         .sample_rate        = 16000,

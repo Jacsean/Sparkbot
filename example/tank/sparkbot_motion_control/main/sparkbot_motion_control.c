@@ -17,8 +17,7 @@
 #include "lv_lottie.h"
 #include "ui.h"
 
-#include "esp_sparkbot_bsp.h"
-#include "bsp_board_extra.h"
+#include "esp-bsp.h"
 
 #include "app_sr.h"
 

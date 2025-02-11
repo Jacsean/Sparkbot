@@ -13,7 +13,7 @@
 #include "esp_afe_sr_models.h"
 #include "esp_mn_iface.h"
 #include "esp_mn_models.h"
-#include "bsp_board_extra.h"
+#include "esp-bsp.h"
 
 #include "mmap_generate_audio.h"
 
@@ -38,24 +38,24 @@ static esp_err_t i2s_init(uint8_t i2s_num, uint32_t sample_rate, int channel_for
 {
     esp_err_t ret_val = ESP_OK;
 
-    spk_hdl = bsp_extra_audio_codec_speaker_init();
+    spk_hdl = bsp_audio_codec_speaker_init();
     esp_codec_dev_set_out_vol(spk_hdl, 100);
 
     esp_codec_dev_sample_info_t fs_spk = {
-        .bits_per_sample    = CODEC_DEFAULT_BIT_WIDTH,
+        .bits_per_sample    = 16,
         .channel            = 1,
-        .sample_rate        = CODEC_DEFAULT_SAMPLE_RATE,
+        .sample_rate        = 16000,
     };
 
     esp_codec_dev_open(spk_hdl, &fs_spk);
 
-    mic_hdl = bsp_extra_audio_codec_microphone_init();
+    mic_hdl = bsp_audio_codec_microphone_init();
     esp_codec_dev_sample_info_t fs_mic = {
-        .bits_per_sample = CODEC_DEFAULT_BIT_WIDTH,
+        .bits_per_sample = 16,
         .channel = 1,
-        .sample_rate = CODEC_DEFAULT_SAMPLE_RATE,
+        .sample_rate = 16000,
     };
-    esp_codec_dev_set_in_gain(mic_hdl, CODEC_DEFAULT_ADC_VOLUME);
+    esp_codec_dev_set_in_gain(mic_hdl, 24.0);
     esp_codec_dev_open(mic_hdl, &fs_mic);
 
     return ret_val;

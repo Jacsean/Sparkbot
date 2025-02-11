@@ -20,10 +20,7 @@
 #include "model_path.h"
 #include "esp_vad.h"
 #include "esp_process_sdkconfig.h"
-// #include "bsp/esp-bsp.h"
-// #include "file_iterator.h"
-#include "esp_sparkbot_bsp.h"
-#include "bsp_board_extra.h"
+#include "bsp/esp-bsp.h"
 
 #include "baidu.h"
 #include "app_audio_record.h"
@@ -62,7 +59,7 @@ static QueueHandle_t            g_result_que    = NULL;
 static srmodel_list_t           *models         = NULL;
 
 static esp_codec_dev_handle_t   spk_codec_dev   = NULL;
-// static file_iterator_instance_t *file_iterator  = NULL;
+static esp_codec_dev_handle_t   mic_codec_dev   = NULL;
 
 static TaskHandle_t xFeedHandle;
 static TaskHandle_t xDetectHandle;
@@ -76,22 +73,10 @@ static int16_t                  *g_audio_record_buf     = NULL;
 
 static void audio_play_task(void *arg)
 {
-    spk_codec_dev = bsp_extra_audio_codec_speaker_init();
-    esp_codec_dev_set_out_vol(spk_codec_dev, 100);
-
-    esp_codec_dev_sample_info_t fs = {
-        .sample_rate        = 16000,
-        .channel            = 1,
-        .bits_per_sample    = 16,
-    };
-
-    esp_codec_dev_open(spk_codec_dev, &fs);
     audio_data_t audio_data = {0};
 
     while (xQueueReceive(g_queue_audio_play, &audio_data, portMAX_DELAY) == pdTRUE) {
-        // ESP_LOGW(TAG, "audio_play_task: %d, wav: %p", audio_data.len, audio_data.wav);
         int res = esp_codec_dev_write(spk_codec_dev, audio_data.wav, audio_data.len);
-        // ESP_LOGI(TAG, "esp_codec_dev_write %d", res);
         free(audio_data.wav);
     }
 
@@ -127,18 +112,6 @@ static void audio_feed_task(void *pvParam)
     if (NULL == audio_buffer) {
         esp_system_abort("No mem for audio buffer");
     }
-
-    /* Set the input gain of the microphone, increase the gain if the input volume is too low */
-    esp_codec_dev_handle_t mic_codec_dev = bsp_extra_audio_codec_microphone_init();
-
-    esp_codec_dev_sample_info_t fs = {
-        .sample_rate        = 16000,
-        .channel            = 1,
-        .bits_per_sample    = 16,
-    };
-    esp_codec_dev_open(mic_codec_dev, &fs);
-    /* Set the input gain of the microphone, increase the gain if the input volume is too low */
-    esp_codec_dev_set_in_gain(mic_codec_dev, 35.0);
 
     while (true) {
         /* Read audio data from I2S bus */
@@ -217,13 +190,13 @@ static void audio_detect_task(void *pvParam)
         }
 
         if (res->wakeup_state == WAKENET_DETECTED) {
-            ESP_LOGI(TAG, LOG_BOLD(LOG_COLOR_GREEN) "Wakeword detected");
+            ESP_LOGI(TAG, "Wakeword detected");
             audio_record_state_t result = AUDIO_WAKENET_START;
             xQueueSend(g_result_que, &result, 10);
             /* Update face UI */
             ui_send_sys_event(ui_face, LV_EVENT_FACE_ASK, NULL);
         } else if (res->wakeup_state == WAKENET_CHANNEL_VERIFIED) {
-            ESP_LOGI(TAG, LOG_BOLD(LOG_COLOR_GREEN) "Channel verified");
+            ESP_LOGI(TAG, "Channel verified");
             afe_handle->disable_wakenet(afe_data);
             wait_speech_flag = true;
         }
@@ -501,6 +474,23 @@ esp_err_t app_sr_start(void)
     /* SPIFF init */
     // bsp_spiffs_mount();
     app_sr_mmap_audio();
+
+    esp_codec_dev_sample_info_t fs = {
+        .sample_rate        = 16000,
+        .channel            = 1,
+        .bits_per_sample    = 16,
+    };
+    /* Set the input gain of the microphone, increase the gain if the input volume is too low */
+    mic_codec_dev = bsp_audio_codec_microphone_init();
+
+    esp_codec_dev_open(mic_codec_dev, &fs);
+    /* Set the input gain of the microphone, increase the gain if the input volume is too low */
+    esp_codec_dev_set_in_gain(mic_codec_dev, 35.0);
+
+    spk_codec_dev = bsp_audio_codec_speaker_init();
+    esp_codec_dev_open(spk_codec_dev, &fs);
+
+    esp_codec_dev_set_out_vol(spk_codec_dev, 100);
 
     /* Audio buffer init */
     g_audio_record_buf = heap_caps_malloc(MAX_AUDIO_INPUT_LENGTH + 1, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);

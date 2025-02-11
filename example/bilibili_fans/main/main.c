@@ -6,8 +6,7 @@
 
 #include "esp_log.h"
 #include "nvs_flash.h"
-#include "esp_sparkbot_bsp.h"
-#include "bsp_board_extra.h"
+#include "esp-bsp.h"
 #include "iot_button.h"
 #include "mmap_generate_audio.h"
 #include "lvgl.h"
@@ -97,7 +96,7 @@ static void mmap_audio_init()
 
 static void audio_play_task(void *arg)
 {
-    spk_codec_dev = bsp_extra_audio_codec_speaker_init();
+    spk_codec_dev = bsp_audio_codec_speaker_init();
     esp_codec_dev_set_out_vol(spk_codec_dev, 100);
 
     esp_codec_dev_sample_info_t fs = {
@@ -110,9 +109,7 @@ static void audio_play_task(void *arg)
     audio_data_t audio_data = {0};
 
     while (xQueueReceive(g_queue_audio_play, &audio_data, portMAX_DELAY) == pdTRUE) {
-        // ESP_LOGW(TAG, "audio_play_task: %d, wav: %p", audio_data.len, audio_data.wav);
         int res = esp_codec_dev_write(spk_codec_dev, audio_data.wav, audio_data.len);
-        // ESP_LOGI(TAG, "esp_codec_dev_write %d", res);
         free(audio_data.wav);
     }
 

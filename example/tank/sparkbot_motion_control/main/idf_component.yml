@@ -4,5 +4,6 @@ dependencies:
   espressif/esp-sr: "1.8.0"
   espressif/thorvg: "0.*"
   espressif2022/lottie_player: ^1.0.0
+  espressif2022/esp_sparkbot: "*"
   esp_mmap_assets: "1.*"
   espressif/esp32-camera: "2.0.4"
