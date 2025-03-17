@@ -213,8 +213,8 @@ i2c_bus_handle_t bsp_i2c_get_handle(void);
         .sccb_i2c_port = BSP_I2C_NUM,     \
     }
 
-#define BSP_CAMERA_VFLIP        1
-#define BSP_CAMERA_HMIRROR      0
+#define BSP_CAMERA_VFLIP        0
+#define BSP_CAMERA_HMIRROR      1
 
 /**************************************************************************************************
  *
