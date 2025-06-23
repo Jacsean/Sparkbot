@@ -25,8 +25,7 @@
 #include "iot_button.h"
 
 #include "wifi_sntp.h"
-#include "esp_sparkbot_bsp.h"
-#include "bsp_board_extra.h"
+#include "bsp/esp-bsp.h"
 
 #include "baidu.h"
 

@@ -2,8 +2,9 @@
 dependencies:
   espressif2022/bmi270: '*'
   espressif2022/tinygl: '*'
-  espressif/button:
-    version: 3.4.0
+  espressif2022/lottie_player: ^1.0.0
+  espressif2022/esp_sparkbot: "*"
+  espressif/button: 3.4.0
   espressif/esp-sr: 1.9.2
   espressif/thorvg: 0.*
   esp_mmap_assets: 1.*
@@ -12,8 +13,6 @@ dependencies:
   lvgl/lvgl: 8.*
   espressif/zlib: ^1
   espressif/esp32-camera: 2.0.4
-  esp_sparkbot_bsp: '*'
-  espressif2022/lottie_player: ^1.0.0
 
   protocol_examples_common:
     path: ${IDF_PATH}/examples/common_components/protocol_examples_common

@@ -75,7 +75,7 @@ static int cJSON_parse_follower(const char *json_data)
     cJSON* root = cJSON_Parse(json_data);
     if (root == NULL) {
         printf("Error parsing JSON data.\n");
-        return NULL;
+        return 0;
     }
     cJSON* data = cJSON_GetObjectItem(root, "data");
     if (data != NULL) {
@@ -90,7 +90,7 @@ static int cJSON_parse_follower(const char *json_data)
         printf("Error extracting 'data' object.\n");
     }
     cJSON_Delete(root);
-    return NULL;
+    return 0;
 }
 #include "esp_sparkbot_bsp.h"
 #include "iot_button.h"
