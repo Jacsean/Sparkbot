@@ -20,6 +20,8 @@
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
 
+#include "adc_battery_estimation.h"
+
 #include "app_power.h"
 
 #define POWER_VOLT_FULL     (4.2 * 1000)
@@ -29,6 +31,7 @@ static const char *TAG = "app_power";
 
 adc_oneshot_unit_handle_t power_adc_handle = NULL;
 adc_cali_handle_t power_adc_cali_handle = NULL;
+adc_battery_estimation_handle_t adc_battery_estimation_handle = NULL;
 
 static int adc_raw = 0;
 static esp_err_t adc_calibration_init(adc_unit_t unit, adc_channel_t channel, adc_atten_t atten, adc_cali_handle_t *out_handle);
@@ -54,7 +57,21 @@ void power_adc_init(void)
     //-------------ADC Calibration Init---------------//
 
     ESP_ERROR_CHECK(adc_calibration_init(ADC_UNIT_2, POWER_ADC_CHANNEL, ADC_ATTEN_DB_12, &power_adc_cali_handle));
-
+    
+    //-------------ADC Battery Estimation Init---------------//
+    adc_battery_estimation_t adc_battery_config = {
+        .external = {
+            .adc_handle = power_adc_handle,
+            .adc_cali_handle = power_adc_cali_handle,
+        },
+        .adc_channel = POWER_ADC_CHANNEL,
+        .lower_resistor = POWER_LOWER_RESISTOR,
+        .upper_resistor = POWER_UPPER_RESISTOR,
+    };
+    adc_battery_estimation_handle = adc_battery_estimation_create(&adc_battery_config);
+    if (adc_battery_estimation_handle == NULL) {
+        ESP_LOGE(TAG, "adc_battery_estimation_create failed");
+    }
 }
 
 static int get_power_voltage(void)
@@ -73,6 +90,12 @@ int get_power_value(void)
 {
     int power_voltage = 0;
     float power_value = 0;
+
+    if(adc_battery_estimation_handle) {
+        ESP_ERROR_CHECK(adc_battery_estimation_get_capacity(adc_battery_estimation_handle, &power_value));
+        return (int)(power_value);
+    }
+
     power_voltage = POWER_VOLTAGE_RATIO * get_power_voltage();
     // ESP_LOGI(TAG, "Power Voltage: %d mV", power_voltage);
     if (power_voltage > POWER_VOLT_FULL) {

@@ -8,6 +8,8 @@ extern "C" {
 
 #define POWER_ADC_CHANNEL               ADC_CHANNEL_3    // Power ADC channel
 #define POWER_VOLTAGE_RATIO             2.0f             // Power voltage ratio
+#define POWER_UPPER_RESISTOR            100000           // Power upper resistor
+#define POWER_LOWER_RESISTOR            100000           // Power lower resistor
 
 /**
  * @brief   Power Init
